@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Netflix Recommender</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #141414; color: white; }
+        .container { max-width: 800px; margin: auto; }
+        form { background: #222; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        label { font-weight: bold; }
+        select, input, button { margin: 10px 0; padding: 10px; width: 100%; box-sizing: border-box; border-radius: 4px; }
+        select { background: #333; color: white; border: 1px solid #555; }
+        input { background: #333; color: white; border: 1px solid #555; }
+        button { background-color: #E50914; color: white; border: none; font-weight: bold; cursor: pointer; }
+        button:hover { background-color: #b81d24; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #222; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #444; }
+        th { background-color: #333; color: #E50914; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 Movie Recommender</h1>
+        
+        <form method="POST">
+            {% csrf_token %} <label for="genres">Select Genres (Hold Ctrl or Cmd to select multiple):</label>
+            <select name="genres" id="genres" multiple required size="5">
+                <option value="Action">Action</option>
+                <option value="Adventure">Adventure</option>
+                <option value="Thriller">Thriller</option>
+                <option value="Crime">Crime</option>
+                <option value="Animation">Animation</option>
+                <option value="Comedy">Comedy</option>
+            </select>
+
+            <label for="year">Minimum Release Year:</label>
+            <input type="number" name="year" id="year" value="{{ selected_year }}">
+
+            <button type="submit">Get Recommendations</button>
+        </form>
+
+        {% if results %}
+            <h2>Top Recommendations</h2>
+            <table>
+                <tr>
+                    <th>Title</th>
+                    <th>Year</th>
+                    <th>Popularity</th>
+                    <th>Genre Match</th>
+                </tr>
+                {% for movie in results %}
+                <tr>
+                    <td><strong>{{ movie.Title }}</strong></td>
+                    <td>{{ movie.Release_Date|floatformat:0 }}</td>
+                    <td>{{ movie.Popularity }}</td>
+                    <td>{{ movie.Genre }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        {% elif results is not None %}
+            <p style="color: #E50914;">No popular movies found matching those criteria.</p>
+        {% endif %}
+    </div>
+</body>
+</html>
